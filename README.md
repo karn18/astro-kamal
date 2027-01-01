@@ -40,14 +40,24 @@ Update [config/deploy.yml](config/deploy.yml) for your infrastructure:
 - `registry.username`: the registry username
 - `builder.arch`: the server CPU architecture
 
-For the included Docker Hub setup, use `karn18/web` and create
-`.kamal/secrets` with a registry access token:
+The registry password is stored in [Doppler](https://docs.doppler.com/) and is
+not committed to the repository. For the current GitHub Container Registry setup, store
+`KAMAL_REGISTRY_PASSWORD` in a Doppler project/config as a GitHub personal
+access token with `write:packages` permission.
 
-```dotenv
-KAMAL_REGISTRY_PASSWORD=docker_hub_access_token
+Fetch `KAMAL_REGISTRY_PASSWORD` directly from the Doppler
+`astro-kamal/prd` project/config using Kamal's secrets adapter:
+
+```bash
+SECRETS=$(kamal secrets fetch --adapter doppler --from astro-kamal/prd KAMAL_REGISTRY_PASSWORD)
+KAMAL_REGISTRY_PASSWORD=$(kamal secrets extract KAMAL_REGISTRY_PASSWORD "$SECRETS")
 ```
 
-Do not commit `.kamal/secrets` or registry credentials.
+Kamal reads the extracted environment variable during deployment and does not
+require a committed secrets file.
+
+See the [Kamal secrets documentation](https://kamal-deploy.org/docs/commands/secrets/)
+for supported secret adapters and commands.
 
 For a domain and automatic HTTPS, add it to `config/deploy.yml`:
 
